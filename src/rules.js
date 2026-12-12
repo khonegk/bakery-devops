@@ -2,7 +2,7 @@
 const LEVELS = {
   standard: 48, // обычный
   urgent: 12, // срочный
-  express: 4, // сверхсрочный
+  express: 3, // сверхсрочный
 };
 
 function calcReadyHours(level) {
