@@ -39,6 +39,20 @@ test('GET возвращает созданный заказ', async () => {
   expect(res.body).toHaveLength(1);
 });
 
+test('POST принимает express и возвращает ready_hours 4', async () => {
+  const res = await request(app)
+    .post('/api/cake-orders')
+    .send({
+      client: 'Хабиб',
+      item: 'Эклеры',
+      weight_g: 800,
+      urgency: 'express',
+    });
+
+  expect(res.status).toBe(201);
+  expect(res.body.ready_hours).toBe(4);
+});
+
 test('POST с пустыми данными возвращает 400', async () => {
   const res = await request(app)
     .post('/api/cake-orders')
