@@ -1,0 +1,32 @@
+{
+  "name": "bakery-devops",
+  "version": "1.0.0",
+  "description": "Cake order API DevOps project",
+  "main": "index.js",
+  "directories": {
+    "doc": "docs",
+    "test": "tests"
+  },
+  "scripts": {
+    "test": "jest tests/unit",
+    "start": "node src/server.js",
+    "lint": "eslint src tests",
+    "test:integration": "jest tests/integration --runInBand"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/khonegk/bakery-devops.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "bugs": {
+    "url": "https://github.com/khonegk/bakery-devops/issues"
+  },
+  "homepage": "https://github.com/khonegk/bakery-devops#readme",
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1",
+    "prom-client": "^15.1.3"
+  }
+}
