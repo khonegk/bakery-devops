@@ -1,0 +1,75 @@
+- name: Развернуть «Каспийский каравай» из GHCR
+  hosts: local
+  vars_files:
+    - secrets.yml
+  vars:
+    app_dir: /opt/bakery
+    app_image: "ghcr.io/{{ ghcr_user }}/bakery-devops:latest"
+
+  tasks:
+    - name: Проверить, установлен ли Docker
+      ansible.builtin.command: docker --version
+      register: docker_check
+      changed_when: false
+      failed_when: false
+      check_mode: false
+
+    - name: Установить Docker, если его нет
+      ansible.builtin.apt:
+        name: [docker.io, docker-compose-v2]
+        state: present
+        update_cache: true
+      become: true
+      when:
+        - docker_check.rc != 0
+        - ansible_facts['os_family'] == 'Debian'
+
+    - name: Создать каталоги стенда
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ ansible_facts['user_id'] }}"
+        mode: "0755"
+      become: true
+      loop:
+        - "{{ app_dir }}"
+        - "{{ app_dir }}/monitoring"
+
+    - name: Скопировать compose-файл
+      ansible.builtin.copy:
+        src: ../deploy/compose.yaml
+        dest: "{{ app_dir }}/compose.yaml"
+        mode: "0644"
+
+    - name: Скопировать конфиги мониторинга
+      ansible.builtin.copy:
+        src: ../monitoring/
+        dest: "{{ app_dir }}/monitoring/"
+        mode: "0644"
+        directory_mode: "0755"
+
+    - name: Создать .env из шаблона
+      ansible.builtin.template:
+        src: templates/env.j2
+        dest: "{{ app_dir }}/.env"
+        mode: "0600"
+
+    - name: Запустить стек
+      ansible.builtin.command:
+        cmd: docker compose up -d
+        chdir: "{{ app_dir }}"
+      register: compose_up
+      changed_when: >
+        'Started' in compose_up.stderr or
+        'Created' in compose_up.stderr or
+        'Recreated' in compose_up.stderr
+      when: not ansible_check_mode
+
+    - name: Дождаться ответа /health
+      ansible.builtin.uri:
+        url: http://localhost:3000/health
+      register: health
+      until: health.status == 200
+      retries: 20
+      delay: 3
+      when: not ansible_check_mode
