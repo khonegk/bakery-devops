@@ -1,0 +1,10 @@
+node_modules
+.env
+.git
+tests
+coverage
+npm-debug.log
+ansible
+monitoring
+docs
+portfolio
